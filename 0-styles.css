@@ -1,0 +1,525 @@
+/*/* General Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'source-sans-pro', Spin-Cycle-OT;
+    color: #333;
+    line-height: 1.6;
+    background-color: transparent;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+h1, h2, h3 {
+    font-weight: 300;
+}
+
+/* Global Variables (for easy color changes) */
+:root {
+    --primary-color: aqua; 
+    --dark-blue: #c6261e; 
+    --text-light: black;
+    --text-dark: White;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 12px 30px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 900;
+    text-transform:capitalize;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+    opacity: 0.9;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: var(--text-light);
+    opacity: 0.9;
+}
+
+.btn-primary:hover {
+    background-color:#c6261e; /* Slightly darker shade on hover */
+    opacity: 0.9;
+    text-decoration-color: #333;
+    
+}
+
+/* Sections */
+.section {
+    padding: 20px 0;
+    text-align: center;
+    text-decoration: #ffffff;
+}
+
+.section h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.section-description {
+    max-width: 900px;
+    margin: 0 auto 50px;
+    font-size: 16px;
+    color: white;
+}
+
+/* --- HERO SECTION (HEADER) --- */
+/*Your trusted section with the buton */
+
+.hero-section {
+    height: 100vh; /* Full viewport height */
+    min-height: 300px;
+    background: 
+        /* Dark overlay (simulating the blue-black filter) */
+        linear-gradient(rgba(28, 39, 50, 0.85), rgba(28, 39, 50, 0.85)),
+        /* Background Image */
+        url('../Genesis/images/online-digital-solutions-1.jpg') no-repeat center center/cover ; 
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    text-align: center;
+    text-decoration: #ffffff;
+    width: 100%;/*the background*/
+}
+
+.navbar {
+    background-color: #ffffff;
+    top:  0;
+    left: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    /* Ensure navbar content is above the hero content */
+    background-color: transparent; /* Neutral background to show off the white navbar */
+}
+
+.main-header {
+    /*set the initial background to transparent*/
+    background-color: transparent;
+    position: fixed;
+    width: 100%;
+
+    padding: 5px 0;
+
+    /*Make the header fixed at the top of the view point */
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999; /*ensures it stays above other content*/
+
+    /*Smooth transition for the background change*/
+    transition: background-color 0.3s ease;
+}
+
+/* New CSS Class: The style applied when the 'scrolled' class is added by JavaScript */.main-header.scrolled {
+    /*the bgcolor after scroll*/
+    background-color: #333;
+}
+
+.navbar {
+    /* The main white section, making it distinict */
+    background-color:white;
+    /*Flexbox setup to align items horizontally */
+    display: flex;
+    justify-content:right;/*holds the nav links in the bar*/
+    align-items:center;
+    /* Inner padding to give space around content */
+    padding: 15px 5%; 
+    border-bottom: 1px solid var(--bg-medium);
+    /* Ensure the inner nav bar also transitions smoothly */
+    transition: background-color 0.3s ease;
+}
+
+/* Style for the inner nav bar when the header is scrolled (optional: keeps the white bar) */
+
+.main-header.scrolled .navbar {
+    background-color: #ffffff;
+}
+
+/* --- Content Push Down --- */
+/* Add margin to the body or the content below the header so the fixed nav doesn't cover it */
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #e0e0e0;
+    /* Add padding/margin to the top equal to the header height to prevent content from hiding behind the fixed navbar */
+    padding-top: 60px; /* Adjust this value based on the final height of your header */
+}
+
+/* (Keep the rest of your original CSS for .navbar-links, .active-link, etc.) */
+.adcopy 
+{
+color: #ffffff;    
+font-size: medium;
+}
+.navbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    margin-right: -10px; /* Adjusting for padding on items */
+    width: 100%;
+}
+
+.nav-links li a {
+    padding: 10px 20px;
+    font-size: 14px;
+    opacity: 0.8;
+    transition: opacity 0.3s;
+    width: 100%;
+}
+
+.nav-links li a:hover {
+    opacity: 1;
+}
+    /*your trusted growth partner*/
+.hero-content {
+    /* Centering the content in the viewport */
+    width: 100%;
+    margin-top: -80px; /* Pulling up to account for absolute nav */
+    padding-top: 100px; /* Giving space from the top */
+    color: #ffffff;
+}
+
+.hero-content h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero-content p {
+    font-size: 18px;
+    margin-bottom: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    opacity: 0.8;
+}
+
+/* --- WHAT WE DO SECTION --- */
+
+.what-we-do {
+    background-color: var(--text-light);
+    color: #ffffff;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    margin-top: 50px;
+}
+
+.feature-item {
+    text-align: center;
+    padding: 20px;
+}
+
+.feature-item i {
+    align-items: center;
+    font-size: 40px;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    padding: 15px;
+    border-radius: 50%;
+    /* Subtle background for the icon, though not explicitly in the image, it helps focus */
+}
+
+.feature-item h3 {
+    font-size: 16px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.feature-item p {
+    align-items: center;
+    font-size: 14px;
+    color: #999;
+}
+
+/* Adjusting for smaller grids if needed (mobile first approach not fully implemented here but good practice) */
+@media (max-width: 992px) {
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 576px) {
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- RESULTS SECTION --- */
+
+.results-section {
+    background-color: var(--dark-blue);
+    color: var(--text-light);
+    position: relative;
+    /* Adding a subtle background pattern/design element */
+    overflow: hidden; 
+}
+
+.results-section .section-description {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.results-grid {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 50px;
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+}
+
+.result-box {
+    width: 180px;
+    height: 180px;
+    background-color: var(--primary-color);
+    /* Creating the Pentagon shape using clip-path */
+    clip-path: polygon(50% 0%, 100% 35%, 80% 100%, 20% 100%, 0% 35%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.result-box .percent {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text-light);
+    /* Moving the text slightly up to center it in the visual shape */
+    transform: translateY(-5px); 
+}
+
+/* --- CONTACT US SECTION --- */
+
+.contact-section {
+     background-color: var(--text-light);
+}
+
+.contact-form {
+    max-width: 500px;
+    margin: 40px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.contact-form input[type="text"],
+.contact-form input[type="email"],
+.contact-form textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.contact-form textarea {
+    height: 150px;
+    resize: vertical;
+}
+
+.contact-form .btn-primary {
+    width: 250px; /* Matching the approximate width in the image */
+    margin: 0 auto;
+    padding: 15px 30px;
+}
+
+
+/* --- FOOTER --- */
+
+.main-footer {
+    background-color: var(--dark-blue);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 30px 0 10px;
+    font-size: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.footer-content .logo {
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.social-links a {
+    font-size: 18px;
+    margin-left: 15px;
+    transition: color 0.3s;
+}
+
+.social-links a:hover {
+    color: var(--text-light);
+}
+
+.copyright {
+    text-align: center;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* General Footer Styling */
+/* General Footer Styling */
+.site-footer {
+    background-color: aqua; /* Updated Dark background */
+    color: black; /* White text */
+    padding: 30px 20px 10px; /* Padding top/sides/bottom */
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* Container for main content */
+.footer-content {
+    display: flex;
+    flex-wrap: wrap; /* Allows sections to wrap on smaller screens */
+    justify-content: space-between; /* Distributes space evenly, good for logo */
+    align-items: flex-start; /* Aligns items to the top */
+    max-width: 1200px;
+    margin: 0 auto; /* Center the content */
+}
+
+/* Styling for each section (Contact/Social/Logo) */
+.footer-section {
+    margin: 15px;
+    min-width: 200px; /* Adjusted min-width for flexibility */
+    flex: 1; /* Allows sections to grow and shrink */
+}
+
+/* Logo Specific Styling */
+.footer-logo {
+    display: flex; /* For centering logo if needed */
+    align-items: center;
+    justify-content: center; /* Center logo horizontally */
+    flex: 0 0 auto; /* Don't grow, don't shrink, base on content */
+    margin-right: 30px; /* Space between logo and other content */
+    max-width: 200px; /* Max width for the logo section */
+}
+
+.footer-logo .logo-img {
+    max-width: 150px; /* Adjust max width of your logo */
+    height: auto; /* Maintain aspect ratio */
+    display: block; /* Remove extra space below image */
+}
+
+
+.footer-section h4 {
+    color: black; /* Gold color for headings, good contrast with red */
+    margin-bottom: 15px;
+    font-size: 1.2em;
+}
+
+/* Styling for links */
+.site-footer a {
+    color: black;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.site-footer a:hover {
+
+    color:#c6261e; /* Change color on hover to match heading accent */
+    
+}
+
+/* Contact Info Styling */
+.contact-info p {
+    margin-bottom: 10px;
+}
+
+.contact-info .fas {
+    margin-right: 10px;
+    color: black; /* Icon color */
+}
+
+/* Social Icons Styling */
+.social-icons {
+    display: flex;
+    gap: 15px; /* Spacing between icons */
+}
+
+.social-icons a {
+    font-size: 1.8em; /* Size of the icons */
+}
+
+.social-icons .fab {
+    /* Optional: style for specific social icon colors */
+    transition: transform 0.3s;
+}
+
+.social-icons .fab:hover {
+    transform: scale(1.1); /* Slight zoom effect on hover */
+}
+
+/* Bottom Bar / Copyright */
+.footer-bottom {
+    text-align: center;
+    padding-top: 15px;
+    margin-top: 20px;
+    border-top: 1px solid black; /* Lighter separator line for contrast */
+    font-size: 0.9em;
+}
+
+/* Media Query for smaller screens */
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .footer-section {
+        text-align: center;
+        margin-bottom: 20px;
+        min-width: unset; /* Remove min-width for better stacking */
+        width: 100%; /* Take full width on small screens */
+    }
+    
+    .footer-logo {
+        margin-right: 0; /* Remove margin on small screens */
+        margin-bottom: 20px; /* Add space below logo */
+    }
+
+    .social-icons {
+        justify-content: center;
+    }
+} 

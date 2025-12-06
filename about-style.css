@@ -1,0 +1,212 @@
+/*
+ * External Style Sheet for the 'About Us' Page (Stability Focus)
+ * Based on provided color palette and font stack.
+ */
+
+/* ==================================== */
+/* 1. Base Styles & Variables (from source CSS) */
+/* ==================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Global Variables (using provided colors) */
+:root {
+    --primary-color: aqua; /* The accent color for buttons, highlights */
+    --dark-blue: #c6261e; /* The primary dark color (used for sections, buttons on hover) */
+    --text-light: #fff;
+    --text-dark: #333;
+    --text-muted: #666; /* For section descriptions, lighter text */
+    --background-light: #f4f7f6; /* Light gray background for contrast */
+}
+
+body {
+    /* Using the font stack provided in the source CSS */
+    font-family: 'source-sans-pro', 'Spin-Cycle-OT', 'Roboto', sans-serif; 
+    color: var(--text-dark);
+    line-height: 1.6;
+    background-color: var(--background-light);
+    padding: 0;
+    margin: 0;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.3s;
+}
+
+h1, h2, h3 {
+    font-weight: 600;
+    /* Ensuring all headings use the primary font stack */
+    font-family: 'source-sans-pro', 'Spin-Cycle-OT', 'Oswald', sans-serif;
+}
+
+/* ==================================== */
+/* 2. Page Layout and Container */
+/* ==================================== */
+
+.about-container {
+    max-width: 1000px;
+    margin: 80px auto;
+    padding: 50px;
+    background-color: var(--text-light); /* White background for the main content box */
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+}
+
+/* ==================================== */
+/* 3. Header Content (H1 and H2) */
+/* ==================================== */
+
+.header-content {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.header-content h1 {
+    font-size: 3.5em;
+    color: var(--dark-blue); /* Using the dark blue/red color for the main title */
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.header-content h2 {
+    font-size: 1.4em;
+    color: var(--text-muted); /* Muted color for the subtitle */
+    font-weight: 400;
+}
+
+/* ==================================== */
+/* 4. Main Copy Sections */
+/* ==================================== */
+
+.section-copy {
+    margin-bottom: 40px;
+    padding: 0 15px;
+}
+
+.section-copy h3 {
+    font-size: 1.8em;
+    color: var(--text-dark);
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--primary-color); /* Underline using the primary accent color */
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+.section-copy p {
+    font-size: 1.1em;
+    margin-bottom: 20px;
+}
+
+/* ==================================== */
+/* 5. Pillars/Features List */
+/* ==================================== */
+
+.pillars-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.pillar-item {
+    padding: 25px;
+    border-radius: 8px;
+    background-color: #ecf0f1; /* Light contrast background for boxes */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pillar-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.pillar-item strong {
+    display: block;
+    font-size: 1.3em;
+    color: var(--dark-blue); /* Heading color for pillar titles */
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+/* ==================================== */
+/* 6. Call to Action (CTA) Section */
+/* ==================================== */
+
+.cta-section {
+    text-align: center;
+    padding: 50px 0;
+    background-color: var(--dark-blue); /* Section background matches the dark blue variable */
+    color: var(--text-light);
+    border-radius: 8px;
+    margin-top: 40px;
+}
+        
+.cta-section p {
+    font-size: 1.6em;
+    margin-bottom: 25px;
+    font-weight: 500;
+}
+
+/* Button Styling (referencing the original .btn class structure) */
+.cta-button {
+    /* Mimics .btn-primary */
+    display: inline-block;
+    padding: 12px 30px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 900;
+    text-transform: capitalize;
+    border-radius: 4px;
+    transition: background-color 0.3s, opacity 0.3s;
+    opacity: 0.9;
+
+    /* Colors from the original CSS */
+    background-color: var(--primary-color);
+    color: var(--text-dark); /* Changed to dark text for contrast on bright aqua */
+}
+
+.cta-button:hover {
+    /* Mimics .btn-primary:hover */
+    background-color: var(--dark-blue); 
+    color: var(--text-light); /* Ensure light text on dark hover background */
+    opacity: 1;
+}
+
+/* ==================================== */
+/* 7. Media Queries for Responsiveness */
+/* ==================================== */
+
+@media (max-width: 768px) {
+    .about-container {
+        margin: 40px 20px;
+        padding: 30px;
+    }
+
+    .header-content h1 {
+        font-size: 2.5em;
+    }
+
+    .header-content h2 {
+        font-size: 1.2em;
+    }
+
+    .pillars-list {
+        grid-template-columns: 1fr; /* Stack pillars vertically */
+        gap: 20px;
+    }
+
+    .cta-section p {
+        font-size: 1.3em;
+    }
+}

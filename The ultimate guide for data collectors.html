@@ -1,0 +1,353 @@
+<!-- Chosen Palette: Calm Neutral (Gray-100, White) with strong Green accent (Ethiopian theme) -->
+<!-- Application Structure Plan: A 'Master-Detail' SPA. The main view ('Master') is a filterable grid of city cards, allowing high-level comparison by category (A, B, C, D). Clicking a card or using the main dropdown switches the view to a 'Detail' pane. This pane shows all specific data for the selected city, including a dynamically generated horizontal bar chart that quantifies the report's qualitative data (e.g., 'High Cost' = 1, 'Low Cost' = 3). A separate, collapsible section holds the static 'Packing List'. This structure was chosen to support the user's two primary tasks: 1) Quick comparison across cities/categories and 2) A deep-drilldown into a single city's complete profile. -->
+<!-- Visualization & Content Choices: Report Info -> Qualitative city metrics (Cost, Security, Infrastructure, Church Availability). Goal -> Provide a fast, 'at-a-glance' comparison for a single city's key attributes. Viz/Presentation Method -> Horizontal Bar Chart (via Chart.js canvas). Interaction -> The chart is destroyed and dynamically re-created with new data every time a new city is selected in the 'Detail' view. Justification -> Quantifying the report's text-based ratings (e.g., 'High', 'Medium', 'Low') into numerical scores (1-3) and plotting them on a bar chart makes the comparison more immediate and visually impactful than reading text alone. Static Info (Packing List) -> Presented in a collapsible <details> tag to save space and reduce initial UI clutter. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-R">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የ19 ከተሞች የዳታ ሰብሳቢነት መመርያ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+            background-color: #f4f5f7;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            max-height: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
+        <header class="mb-8 p-6 bg-white rounded-lg shadow-md">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-green-700">የ19 ከተሞች የዳታ ሰብሳቢነት መመርያ</h1>
+            <p class="text-center text-lg text-gray-600 mt-2">ለሥራ ቆይታዎ የሚጠቅሙ ተጨባጭ ትንታኔዎች እና አስፈላጊ የጉዞ ዝግጅት ምክሮች</p>
+        </header>
+
+        <nav class="mb-6 p-4 bg-white rounded-lg shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <button id="filter-all" class="filter-btn bg-green-600 text-white py-2 px-4 rounded-lg shadow hover:bg-green-700 transition duration-300">ሁሉም</button>
+                    <button id="filter-a" class="filter-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg shadow hover:bg-gray-300 transition duration-300">ምድብ (ሀ)</button>
+                    <button id="filter-b" class="filter-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg shadow hover:bg-gray-300 transition duration-300">ምድብ (ለ)</button>
+                    <button id="filter-c" class="filter-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg shadow hover:bg-gray-300 transition duration-300">ምድብ (ሐ)</button>
+                    <button id="filter-d" class="filter-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-lg shadow hover:bg-gray-300 transition duration-300">ምድብ (መ)</button>
+                </div>
+                <div class="flex-grow md:max-w-xs">
+                    <select id="city-select" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <option value="">-- ከተማ ይምረጡ --</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+
+        <main id="content-area">
+            <div id="grid-view" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+
+            <div id="detail-view" class="hidden bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <button id="back-button" class="mb-4 bg-green-600 text-white py-2 px-5 rounded-lg shadow hover:bg-green-700 transition duration-300">← ወደ ኋላ ተመለስ</button>
+                <h2 id="detail-city-name" class="text-3xl font-bold mb-4 text-green-700"></h2>
+                <span id="detail-city-category" class="inline-block bg-green-100 text-green-800 text-sm font-semibold px-3 py-1 rounded-full mb-6"></span>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-gray-700">የኑሮ ውድነት</h4>
+                            <p id="detail-cost" class="text-gray-600"></p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-gray-700">አየር ሁኔታ</h4>
+                            <p id="detail-weather" class="text-gray-600"></p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-gray-700">የጸጥታ ሁኔታ</h4>
+                            <p id="detail-security" class="text-gray-600"></p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-gray-700">የሕዝብ ባህልና አቀባበል</h4>
+                            <p id="detail-culture" class="text-gray-600"></p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-gray-700">መሠረተ ልማት (ኢንተርኔት/ኃይል)</h4>
+                            <p id="detail-infra" class="text-gray-600"></p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-gray-700">የኦርቶዶክስ ተዋሕዶ አብያተ ክርስቲያናት</h4>
+                            <p id="detail-church" class="text-gray-600"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="text-xl font-semibold text-center mb-4">ቁልፍ መለኪያዎች ንጽጽር</h3>
+                        <div class="chart-container">
+                            <canvas id="city-chart"></canvas>
+                        </div>
+                        <p class="text-sm text-center text-gray-500 mt-2">ከፍተኛ ነጥብ (5) የተሻለ ሁኔታን ያሳያል (ለምሳሌ፡ ዝቅተኛ የኑሮ ውድነት፣ ከፍተኛ ጸጥታ)።</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <section class="mt-8">
+            <details class="bg-white rounded-lg shadow-lg overflow-hidden">
+                <summary class="p-6 text-2xl font-bold cursor-pointer text-gray-700 hover:bg-gray-50">
+                    አስፈላጊ የጉዞ ዝግጅት (Packing Essentials)
+                </summary>
+                <div class="p-6 border-t border-gray-200">
+                    <ul id="packing-list-ul" class="divide-y divide-gray-200">
+                    </ul>
+                </div>
+            </details>
+        </section>
+
+        <footer class="mt-8 text-center text-gray-500 text-sm">
+            <p>ይህ መረጃ ለመመርያነት የተዘጋጀ ነው። እባክዎ ከመጓዝዎ በፊት ወቅታዊ የጸጥታ እና ሌሎች መረጃዎችን ያረጋግጡ።</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const citiesData = [
+            { id: 'addis_ababa', name: 'አዲስ አበባ', category: 'ሀ', cost: 'ከፍተኛ: አዲስ አበባ በጣም ውድ ናት። የቤት ኪራይ በጣም ከፍተኛ ነው።', cost_score: 1, weather: 'ቀዝቃዛና መለስተኛ።', security: 'በአንጻራዊነት የተረጋጋ ቢሆንም፣ የኪስ ቦርሳ ስርቆት (Pickpocketing) አለ።', security_score: 4, culture: 'ዓለም አቀፋዊ: የአዲስ አበባ ሕዝብ ለውጭ ሰዎች በጣም ክፍት ነው።', church: 'በጣም ብዙ: በሁሉም አካባቢዎች በተለይም በአዲስ አበባ ሰፊ መገኘት አለ።', church_score: 5, infra: 'ምርጡን ግን ያልተረጋጋ አገልግሎት ታገኛለህ። የኃይል መቆራረጥ የተለመደ ነው።', infra_score: 3 },
+            { id: 'adama', name: 'አዳማ', category: 'ሀ', cost: 'ከፍተኛ: የቤት ኪራይ ከፍተኛ ነው።', cost_score: 2, weather: 'ሞቃታማና ደረቅ (በመጠኑ የተሻለ ነው)።', security: 'በአንጻራዊነት የተረጋጋ።', security_score: 4, culture: 'ዓለም አቀፋዊ: እንደ አዲስ አበባ ክፍት ነው።', church: 'በጣም ብዙ: ሰፊ መገኘት አለ።', church_score: 5, infra: 'መካከለኛ አቅርቦት አላቸው። የኃይል መቆራረጥ የተለመደ ነው።', infra_score: 3 },
+            { id: 'dire_dawa', name: 'ድሬዳዋ', category: 'ሀ', cost: 'ከፍተኛ: የቤት ኪራይ ከፍተኛ ነው።', cost_score: 2, weather: 'ሞቃታማና ደረቅ።', security: 'በአንጻራዊነት የተረጋጋ።', security_score: 4, culture: 'ዓለም አቀፋዊ: እንደ አዲስ አበባ ክፍት ነው።', church: 'በጣም ብዙ: ሰፊ መገኘት አለ።', church_score: 5, infra: 'መካከለኛ አቅርቦት አላቸው። የኃይል መቆራረጥ የተለመደ ነው።', infra_score: 3 },
+            { id: 'gondar', name: 'ጎንደር', category: 'ለ', cost: 'መካከለኛ - ከፍተኛ: ጎንደር ውድ ናት።', cost_score: 2.5, weather: 'ቀዝቃዛና መለስተኛ/ብርድማ።', security: 'በየጊዜው በሚነሱ ግጭቶች ምክንያት ከፍተኛ የጸጥታ ስጋት ሊኖር ይችላል።', security_score: 2, culture: 'ታሪካዊና ጠንካራ: ሕዝቡ እንግዳ ተቀባይ እና ለቤተክርስቲያን ቀናዒ ነው።', church: 'በጣም ሰፊ: የኦርቶዶክስ ምሽግ በመሆናቸው፣ በሁሉም ቦታ በብዛት ይገኛሉ።', church_score: 5, infra: 'በአንጻራዊ ሁኔታ የተሻለ መሠረተ ልማት አላቸው።', infra_score: 3 },
+            { id: 'bahir_dar', name: 'ባህር ዳር', category: 'ለ', cost: 'መካከለኛ - ከፍተኛ: ባህርዳር ውድ ናት።', cost_score: 2.5, weather: 'ቀዝቃዛና መለስተኛ።', security: 'በየጊዜው በሚነሱ ግጭቶች ምክንያት ከፍተኛ የጸጥታ ስጋት ሊኖር ይችላል።', security_score: 2, culture: 'ታሪካዊና ጠንካራ: ሕዝቡ እንግዳ ተቀባይ እና ለቤተክርስቲያን ቀናዒ ነው።', church: 'በጣም ሰፊ: የኦርTOዶክስ ምሽግ በመሆናቸው፣ በሁሉም ቦታ በብዛት ይገኛሉ።', church_score: 5, infra: 'በአንጻራዊ ሁኔታ የተሻለ መሠረተ ልማት አላቸው።', infra_score: 3.5 },
+            { id: 'dessie', name: 'ደሴ', category: 'ለ', cost: 'መካከለኛ - ከፍተኛ።', cost_score: 2.5, weather: 'በጣም ብርድማ ናት።', security: 'በየጊዜው በሚነሱ ግጭቶች ምክንያት ከፍተኛ የጸጥታ ስጋት ሊኖር ይችላል።', security_score: 2, culture: 'ታሪካዊና ጠንካራ: ሕዝቡ እንግዳ ተቀባይ ነው።', church: 'በጣም ሰፊ: በሁሉም ቦታ በብዛት ይገኛሉ።', church_score: 5, infra: 'መካከለኛ።', infra_score: 2.5 },
+            { id: 'debre_markos', name: 'ደብረ ማርቆስ', category: 'ለ', cost: 'መካከለኛ - ከፍተኛ።', cost_score: 2.5, weather: 'ቀዝቃዛና መለስተኛ/ብርድማ።', security: 'በየጊዜው በሚነሱ ግጭቶች ምክንያት ከፍተኛ የጸጥታ ስጋት ሊኖር ይችላል።', security_score: 2, culture: 'ታሪካዊና ጠንካራ: ሕዝቡ እንግዳ ተቀባይ ነው።', church: 'በጣም ሰፊ: በሁሉም ቦታ በብዛት ይገኛሉ።', church_score: 5, infra: 'መካከለኛ።', infra_score: 2.5 },
+            { id: 'debre_berhan', name: 'ደብረ ብርሃን', category: 'ለ', cost: 'መካከለኛ - ከፍተኛ።', cost_score: 2.5, weather: 'ቀዝቃዛና መለስተኛ/ብርድማ።', security: 'በየጊዜው በሚነሱ ግጭቶች ምክንያት ከፍተኛ የጸጥታ ስጋት ሊኖር ይችላል።', security_score: 2, culture: 'ታሪካዊና ጠንካራ: ሕዝቡ እንግዳ ተቀባይ ነው።', church: 'በጣም ሰፊ: በሁሉም ቦታ በብዛት ይገኛሉ።', church_score: 5, infra: 'መካከለኛ።', infra_score: 3 },
+            { id: 'mekelle', name: 'መቀሌ', category: 'ለ', cost: 'መካከለኛ - ከፍተኛ።', cost_score: 2.5, weather: 'ቀዝቃዛና መለስተኛ።', security: 'ከጦርነት በኋላ ወደ መረጋጋት እየተመለሰች ቢሆንም፣ ጥንቃቄ ያስፈልጋል።', security_score: 2.5, culture: 'ታሪካዊና ጠንካራ: ሕዝቡ እንግዳ ተቀባይ ነው።', church: 'በጣም ሰፊ: በሁሉም ቦታ በብዛት ይገኛሉ።', church_score: 5, infra: 'ከግጭት በኋላ እየተሻሻለ ቢሆንም አሁንም ፈታኝ ነው።', infra_score: 2 },
+            { id: 'jimma', name: 'ጅማ', category: 'ሐ', cost: 'መካከለኛ: ከምድብ (ሀ) እና (ለ) ያነሰ ነው።', cost_score: 3.5, weather: 'እርጥበታማና ሞቃታማ።', security: 'አልፎ አልፎ የጸጥታ ስጋት ይገጥመዋል።', security_score: 3, culture: 'ብዝኃነት: ደግና እንግዳ ተቀባይ ናቸው።', church: 'ሰፊ: በቂና የሚታወቁ አብያተ ክርስቲያናት አሉ።', church_score: 4, infra: 'መካከለኛ።', infra_score: 2.5 },
+            { id: 'hawassa', name: 'ሀዋሳ', category: 'ሐ', cost: 'መካከለኛ።', cost_score: 3, weather: 'መለስተኛና ሞቃት (በሐይቅ አቅራቢያ)።', security: 'በአጠቃላይ የተረጋጋ።', security_score: 4.5, culture: 'ብዝኃነት: ደግና እንግዳ ተቀባይ ናቸው።', church: 'ሰፊ: በቂና የሚታወቁ አብያተ ክርስቲያናት አሉ።', church_score: 4, infra: 'ጥሩ አገልግሎት ቢሰጡም፣ መቆራረጥ አለ።', infra_score: 3.5 },
+            { id: 'arba_minch', name: 'አርባ ምንጭ', category: 'ሐ', cost: 'መካከለኛ።', cost_score: 3.5, weather: 'መለስተኛና ሞቃት (በሐይቅ አቅራቢያ)።', security: 'በአጠቃላይ የተረጋጋ።', security_score: 4.5, culture: 'ብዝኃነት: ደግና እንግዳ ተቀባይ ናቸው።', church: 'ሰፊ: በቂና የሚታወቁ አብያተ ክርስቲያናት አሉ።', church_score: 4, infra: 'መካከለኛ።', infra_score: 2.5 },
+            { id: 'hossana', name: 'ሆሳዕና', category: 'ሐ', cost: 'መካከለኛ።', cost_score: 4, weather: 'መለስተኛ ነው።', security: 'በአጠቃላይ የተረጋጋ።', security_score: 4.5, culture: 'ብዝኃነት: ደግና እንግዳ ተቀባይ ናቸው።', church: 'ሰፊ: በቂና የሚታወቁ አብያተ ክርስቲያናት አሉ።', church_score: 4, infra: 'መካከለኛ።', infra_score: 2.5 },
+            { id: 'welkite', name: 'ወልቂጤ', category: 'ሐ', cost: 'መካከለኛ።', cost_score: 4, weather: 'መለስተኛ ነው።', security: 'አልፎ አልፎ የጸጥታ ስጋት ይገጥመዋል።', security_score: 3, culture: 'ብዝኃነት: ደግና እንግዳ ተቀባይ ናቸው።', church: 'ሰፊ: በቂና የሚታወቁ አብያተ ክርስቲያናት አሉ።', church_score: 4, infra: 'ትናንሽ ከተሞች ውስንነት አለባቸው።', infra_score: 2 },
+            { id: 'harar', name: 'ሀረር', category: 'መ', cost: 'ከፍተኛ።', cost_score: 2, weather: 'መለስተኛ ሙቀት አላት።', security: 'በአንጻራዊ ሁኔታ የተረጋጉ ናቸው።', security_score: 4, culture: 'ልዩነቶች: እስላማዊ ባህልና አወቃቀር አላቸው።', church: 'ውስን/ዝቅተኛ: ቁጥራቸው ያነሰና በአንድ ቦታ ተሰብስበው ሊገኙ ይችላሉ።', church_score: 2, infra: 'መካከለኛ።', infra_score: 2.5 },
+            { id: 'jijiga', name: 'ጅግጅጋ', category: 'መ', cost: 'ከፍተኛ።', cost_score: 2, weather: 'በጣም ሞቃትና ደረቅ ናቸው።', security: 'በአንጻራዊ ሁኔታ የተረጋጉ ናቸው።', security_score: 4, culture: 'ልዩነቶች: እስላማዊ ባህልና አወቃቀር አላቸው።', church: 'ውስን/ዝቅተኛ: ቁጥራቸው ያነሰና በአንድ ቦታ ተሰብስበው ሊገኙ ይችላሉ።', church_score: 2, infra: 'ፈታኝ: በጣም ያልተረጋጋ የኢንተርኔት እና የኤሌክትሪክ አገልግሎት።', infra_score: 1.5 },
+            { id: 'semera', name: 'ሰመራ', category: 'መ', cost: 'በአቅርቦት እጦት ምክንያት ከፍተኛ ሊሆኑ ይችላሉ።', cost_score: 2, weather: 'በጣም ሞቃትና ደረቅ ናቸው።', security: 'በአንጻራዊ ሁኔታ የተረጋጉ ናቸው።', security_score: 4, culture: 'ልዩነቶች: በአፋር ክልል ባህል ይበልጥ ትታወቃለች።', church: 'ውስን/ዝቅተኛ: ቁጥራቸው ያነሰና በአንድ ቦታ ተሰብስበው ሊገኙ ይችላሉ።', church_score: 1.5, infra: 'ፈታኝ: በጣም ያልተረጋጋ የኢንተርኔት እና የኤሌክትሪክ አገልግሎት።', infra_score: 1.5 },
+            { id: 'debre_zeit', name: 'ደብረ ዘይት (ቢሾፍቱ)', category: 'መ', cost: 'ከፍተኛ (ወደ አዲስ አበባ ቅርብ)።', cost_score: 2, weather: 'መለስተኛ ሙቀት አላት።', security: 'በአንጻራዊነት የተረጋጋ።', security_score: 4, culture: 'ዓለም አቀፋዊ: እንደ አዲስ አበባ ክፍት ነው።', church: 'በጣም ብዙ: ሰፊ መገኘት አለ።', church_score: 5, infra: 'መካከለኛ።', infra_score: 3 },
+            { id: 'assosa', name: 'አሶሳ', category: 'መ', cost: 'በአቅርቦት እጦት ምክንያት ከፍተኛ ሊሆኑ ይችላሉ።', cost_score: 2.5, weather: 'ሞቃታማ።', security: 'አልፎ አልፎ የጸጥታ ችግሮች ሪፖርት ይደረጋሉ።', security_score: 2.5, culture: 'ብዝኃነት።', church: 'ሰፊ።', church_score: 3.5, infra: 'ፈታኝ: በጣም ያልተረጋጋ የኢንተርኔት እና የኤሌክትሪክ አገልግሎት።', infra_score: 2 }
+        ];
+
+        const packingData = [
+            { category: 'መኝታ እና ሙቀት', item: 'ቀላል ክብደት ያለው ብርድ ልብስ/መኝታ ከረጢት', advice: 'አስገዳጅ: በተለይ እንደ ደሴ፣ ደብረ ብርሃን፣ ጎንደርና ደብረ ማርቆስ ባሉ ቀዝቃዛ ቦታዎች ቤቶች ውስጥ ማሞቂያ ስለማይኖር ያስፈልጋል።' },
+            { category: 'የፀሐይ መከላከያ', item: 'የፀሐይ መከላከያ ኮፍያ፣ መነጽር', advice: 'ለሞቃት አካባቢዎች (ሰመራ፣ ጅግጅጋ፣ ድሬዳዋ) እና ለከፍተኛ ተራራማ ቦታዎች (የፀሐይ ጨረር ጠንካራ ነው) ወሳኝ ናቸው።' },
+            { category: 'ልብስ', item: 'ንብርብር የሚሆን ልብስ', advice: 'ቀዝቃዛ (Wool/Fleece) ልብስ ለሰሜን ከተሞች እና ቀላል ክብደት ያለው (Light Cotton) ልብስ ለሞቃታማ ዝቅተኛ ቦታዎች ያስፈልጋል።' },
+            { category: 'ጤና እና ደህንነት', item: 'አነስተኛ የሕክምና ቁሳቁስ ስብስብ', advice: 'የራስ ምታት ማስታገሻ፣ የእስፕሪቶ፣ የሆድ ቁርጠት መድኃኒቶች (Imodium/Enterogermina)፣ በረሮና ትንኝ መከላከያ (Insect Repellent)።' },
+            { category: 'መሠረተ ልማት ችግር መፍቻ', item: 'የኃይል ባንክ (Power Bank) እና የባትሪ ብርሃን (Flashlight)', advice: 'የኤሌክትሪክ መቆራረጥ የተለመደ ስለሆነ ለሞባይል ስልኮች የኃይል ባንክ እና የባትሪ ብርሃን በጣም አስፈላጊ ናቸው።' },
+            { category: 'ቦርሳ', item: 'ጠንካራና ውሃ የማይቋጥር ቦርሳ (Backpack)', advice: 'ዳታ ለመሰብሰብ እና ብዙ ለመጓዝ የሚመች፣ የግል ሰነዶችንና መሳሪያዎችን በደህና የሚይዝ ጠንካራ ቦርሳ ያስፈልጋል።' },
+            { category: 'ጥንቃቄ', item: 'የዝናብ ካፖርት/ጃንጥላ', advice: 'እንደ ጅማ፣ አዲስ አበባ እና ባህርዳር ባሉ እርጥበት አዘል አካባቢዎች አስፈላጊ ነው።' }
+        ];
+
+        let myCityChart;
+
+        const gridView = document.getElementById('grid-view');
+        const detailView = document.getElementById('detail-view');
+        const citySelect = document.getElementById('city-select');
+        const backButton = document.getElementById('back-button');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        function renderGridView(filter = 'all') {
+            gridView.innerHTML = '';
+            detailView.classList.add('hidden');
+            gridView.classList.remove('hidden');
+
+            const filteredCities = citiesData.filter(city => {
+                if (filter === 'all') return true;
+                return city.category === filter;
+            });
+
+            filteredCities.forEach(city => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-2xl font-bold text-green-700">${city.name}</h3>
+                        <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">${'ምድብ ' + city.category}</span>
+                    </div>
+                    <p class="text-gray-600 mb-2"><b>አየር ሁኔታ:</b> ${city.weather}</p>
+                    <p class="text-gray-600 mb-4"><b>የጸጥታ ሁኔታ:</b> ${city.security.substring(0, 50)}...</p>
+                    <button class="w-full bg-green-600 text-white py-2 px-4 rounded-lg shadow hover:bg-green-700 transition duration-300" onclick="showCityDetail('${city.id}')">
+                        ሙሉ ዝርዝር ይመልከቱ
+                    </button>
+                `;
+                gridView.appendChild(card);
+            });
+        }
+
+        function populateDropdown() {
+            citiesData.sort((a, b) => a.name.localeCompare(b.name, 'am'));
+            citiesData.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city.id;
+                option.textContent = city.name;
+                citySelect.appendChild(option);
+            });
+        }
+
+        function renderPackingList() {
+            const ul = document.getElementById('packing-list-ul');
+            packingData.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'py-4 flex flex-col md:flex-row';
+                li.innerHTML = `
+                    <div class="md:w-1/3">
+                        <span class="text-lg font-semibold text-gray-700">${item.item}</span>
+                        <span class="block text-sm text-green-600 font-medium md:inline md:ml-2">(${item.category})</span>
+                    </div>
+                    <div class="md:w-2/3 mt-2 md:mt-0">
+                        <p class="text-gray-600">${item.advice}</p>
+                    </div>
+                `;
+                ul.appendChild(li);
+            });
+        }
+
+        function showCityDetail(cityId) {
+            if (!cityId) return;
+            
+            const city = citiesData.find(c => c.id === cityId);
+            if (!city) return;
+
+            gridView.classList.add('hidden');
+            detailView.classList.remove('hidden');
+
+            document.getElementById('detail-city-name').textContent = city.name;
+            document.getElementById('detail-city-category').textContent = 'ምድብ ' + city.category;
+            document.getElementById('detail-cost').textContent = city.cost;
+            document.getElementById('detail-weather').textContent = city.weather;
+            document.getElementById('detail-security').textContent = city.security;
+            document.getElementById('detail-culture').textContent = city.culture;
+            document.getElementById('detail-church').textContent = city.church;
+            document.getElementById('detail-infra').textContent = city.infra;
+
+            citySelect.value = cityId;
+
+            renderChart(city);
+            window.scrollTo(0, 0);
+        }
+
+        function renderChart(city) {
+            const ctx = document.getElementById('city-chart').getContext('2d');
+            
+            if (window.myCityChart) {
+                window.myCityChart.destroy();
+            }
+
+            window.myCityChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['የኑሮ ውድነት (ዝቅተኛ)', 'የጸጥታ ሁኔታ', 'መሠረተ ልማት', 'ቤተ ክርስቲያን ተደራሽነት'],
+                    datasets: [{
+                        label: `${city.name} - (ከ 5 ነጥብ)`,
+                        data: [
+                            city.cost_score, 
+                            city.security_score, 
+                            city.infra_score, 
+                            city.church_score
+                        ],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.6)',
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(75, 192, 192, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 5
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += `${context.parsed.x} / 5`;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        backButton.addEventListener('click', () => {
+            renderGridView(document.querySelector('.filter-btn.bg-green-600').id.replace('filter-', ''));
+            citySelect.value = "";
+        });
+
+        citySelect.addEventListener('change', (e) => {
+            if (e.target.value) {
+                showCityDetail(e.target.value);
+            } else {
+                renderGridView(document.querySelector('.filter-btn.bg-green-600').id.replace('filter-', ''));
+            }
+        });
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('bg-green-600', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                });
+                
+                e.target.classList.add('bg-green-600', 'text-white');
+                e.target.classList.remove('bg-gray-200', 'text-gray-700');
+                
+                const filter = e.target.id.replace('filter-', '');
+                renderGridView(filter);
+                citySelect.value = "";
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGridView('all');
+            populateDropdown();
+            renderPackingList();
+        });
+
+    </script>
+</body>
+</html>
